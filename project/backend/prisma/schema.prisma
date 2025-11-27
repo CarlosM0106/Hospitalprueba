@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Rol {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  usuarios Usuario[]
+}
+
+model Usuario {
+  id            String               @id @default(uuid())
+  nombre        String
+  apellido      String
+  email         String               @unique
+  passwordHash  String
+  estado        Boolean              @default(true)
+  rol           Rol                  @relation(fields: [rolId], references: [id])
+  rolId         Int
+  movimientos   RegistroMovimiento[]
+}
+
+model EquipoExterno {
+  id               Int                  @id @default(autoincrement())
+  tipo             String
+  marca            String
+  modelo           String
+  serial           String               @unique
+  empresaTercero   String
+  contacto         String
+  telefonoContacto String
+  activo           Boolean              @default(true)
+  movimientos      RegistroMovimiento[]
+}
+
+model RegistroMovimiento {
+  id                Int            @id @default(autoincrement())
+  equipo            EquipoExterno  @relation(fields: [equipoId], references: [id])
+  equipoId          Int
+  fechaHoraEntrada  DateTime
+  fechaHoraSalida   DateTime?
+  areaDestino       String
+  motivo            String
+  estado            String
+  fotoUrl           String?
+  observacion       String?
+  registradoPor     Usuario        @relation(fields: [registradoPorId], references: [id])
+  registradoPorId   String
+}
